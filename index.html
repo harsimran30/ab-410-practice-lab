@@ -39,7 +39,7 @@ select{display:block;width:100%;margin-top:3px;padding:8px;background:white;bord
 <header><div><div><div class="eyebrow">AB-410 / Practice lab</div><h1>Building Intelligent Applications</h1></div><button id="switchView" class="headerBtn">Results</button></div></header>
 <noscript>This practice app needs JavaScript. Enable JavaScript to answer questions and review explanations.</noscript>
 <p id="storageNotice" class="warning" role="status" hidden></p>
-<div class="toolbox"><nav class="actions" aria-label="Practice mode"><button id="studyMode">Study by category</button><button id="examMode">Mixed mock exam</button></nav>
+<div class="toolbox"><nav class="actions" aria-label="Practice mode"><button id="studyMode">Study by category</button><button id="examMode">Mixed mock exam</button><button id="dailyMode">Review today</button></nav>
 <p id="modeHint" class="quiet" style="margin-top:8px"></p>
 <div id="filters" class="filters"><label>Exam domain<select id="area"></select></label><label>Course objective<select id="topic"></select></label></div></div>
 <main>
@@ -56,6 +56,8 @@ select{display:block;width:100%;margin-top:3px;padding:8px;background:white;bord
 <label id="tutorFallback" class="quiet" hidden>Tutor prompt for manual copying<textarea id="tutorText" class="tutorText" rows="6" readonly></textarea></label>
 <section id="review" class="review" aria-label="Answer review" hidden>
 <div id="verdict" class="tag"></div><h2 id="answerTitle" tabindex="-1"></h2><p id="takeaway"></p><ul id="rationales"></ul><div id="sources"></div>
+<hr class="divider"><h3 id="linkedConcept"></h3><p class="quiet" id="conceptBridge"></p>
+<div class="actions"><label id="confidenceLabel" class="quiet">How did you get there?<select id="confidence"><option value="">Choose confidence</option><option value="guessed">I guessed</option><option value="knew">I knew why</option></select></label><button id="addConcept">Add concept to review</button></div><p id="addStatus" class="quiet" role="status"></p>
 </section>
 <hr class="divider"><div class="row"><button id="prev">Previous</button><button id="next">Next question &rarr;</button></div>
 </section>
@@ -65,8 +67,18 @@ select{display:block;width:100%;margin-top:3px;padding:8px;background:white;bord
 <hr class="divider"><h3>By skill area</h3><div id="breakdown"></div><hr class="divider">
 <div id="reviewLists"></div><div class="actions"><button id="resume">Back to questions</button><button class="primary" id="submitExam" hidden>Submit exam for scoring</button><button id="reset">Start over</button></div>
 <div id="resetConfirm" class="review" hidden><strong id="resetMessage"></strong><div class="actions"><button id="confirmReset">Clear and restart</button><button id="cancelReset">Keep this run</button></div></div>
+</section>
+<section id="dailyView" aria-label="Daily concept review" hidden>
+<p id="dailyPosition" class="tag"></p><h2 id="dailyTitle" tabindex="-1">Review today</h2><p id="dailyObjective" class="meta"></p>
+<p id="dailyQuestion" class="scenario"></p>
+<div id="predictArea"><label class="quiet">Make your prediction before revealing. Say it aloud or jot it here.<textarea id="prediction" class="tutorText" rows="2"></textarea></label>
+<div class="actions"><button id="showReason" class="primary">Reveal reasoning</button></div></div>
+<section id="cardBack" class="review" hidden><div class="tag">Compare your reasoning</div><h3 id="cardTitle" tabindex="-1"></h3><p id="cardReason"></p>
+<h3 style="margin-top:12px">What would change the decision?</h3><p id="cardAlternative"></p><p class="sideNote"><a id="cardSource" target="_blank" rel="noopener noreferrer">Read the Microsoft Learn guidance</a></p>
+<p>How did your prediction compare?</p><div id="rateCard" class="actions"><button data-rating="missed">Missed it</button><button data-rating="guessed">Guessed</button><button data-rating="knew">Knew why</button></div></section>
 </section></article>
-<aside><div class="tag">Question navigator</div><progress id="progress" max="30" value="0" aria-label="Questions reviewed"></progress><p id="progressText" class="quiet"></p><nav id="map" class="map" aria-label="Jump to question"></nav><p class="quiet sideNote">Select any number to jump. A dot marks a flag. Open Results to revisit misses or revealed answers.</p><p id="saveText" class="quiet">Progress saves in this browser when local storage is available.</p></aside>
+<aside id="questionSide"><div class="tag">Question navigator</div><progress id="progress" max="30" value="0" aria-label="Questions reviewed"></progress><p id="progressText" class="quiet"></p><nav id="map" class="map" aria-label="Jump to question"></nav><p class="quiet sideNote">Select any number to jump. A dot marks a flag. Open Results to revisit misses or revealed answers.</p><p id="saveText" class="quiet">Progress saves in this browser when local storage is available.</p></aside>
+<aside id="dailySide" hidden><div class="tag">Your review record</div><p class="stat" id="dailyCount"></p><p class="stat" id="exposureCount"></p><p class="stat" id="transferCount"></p><p class="quiet sideNote">Reading a rationale is exposure, not a successful application. Only your first later scenario counts toward the delayed check. Repeat practice does not change it.</p></aside>
 </main>
 <footer>Independent study aid &middot; 90 original questions &middot; Not affiliated with Microsoft or based on recalled exam items.<br>
 Blueprint: <a href="https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/ab-410" target="_blank" rel="noopener noreferrer">Microsoft Learn AB-410 study guide</a>. The published outline lists a December 18, 2026 revision; consult the guide for your exam date.</footer>
@@ -225,6 +237,8 @@ Blueprint: <a href="https://learn.microsoft.com/en-us/credentials/certifications
 ]
 </script>
 <script src="casebook.js"></script>
+<script src="review-cards.js"></script>
+<script src="review-schedule.js"></script>
 <script>
 "use strict";
 const originalSkills="data data data data plan plan data plan data model canvas canvas canvas canvas canvas model canvas flow flow flow flow flow ai ai ai ai logic logic logic flow".split(" ");
@@ -266,6 +280,7 @@ function tutorPrompt(q,a,reviewed){
 let tutorRequest=0;
 function clearTutor(){++tutorRequest;$("tutorStatus").textContent="";$("tutorFallback").hidden=true;$("tutorText").value=""}
 $("copyTutor").onclick=async()=>{
+ if(pending()||reviewState.active)return;
  clearTutor();const request=tutorRequest,i=session.index,a=session.items[i],text=tutorPrompt(bank[i],a,!pending()&&a.state!=="open");
  if(navigator.onLine!==false){
   try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(text);if(request===tutorRequest)$("tutorStatus").textContent="Prompt copied. Paste it into your chat when ready.";return}}
@@ -275,6 +290,7 @@ $("copyTutor").onclick=async()=>{
  $("tutorText").focus();$("tutorText").select()
 };
 function renderQuestion(){const i=session.index,q=bank[i],a=session.items[i],locked=a.state!=="open",multi=q.key.length>1;
+ $("copyTutor").hidden=$("tutorHint").hidden=pending();
  const ids=sequence(),n=ids.indexOf(i);$("domain").textContent=domains[q.domain];$("position").textContent=`QUESTION ${String(n+1).padStart(2,"0")} / ${ids.length}  ·  ${skills[q.skill][1]}`;
  $("casePanel").hidden=!q.exhibit;if(q.exhibit){$("caseName").textContent="Case exhibit: "+exhibits[q.exhibit][0];$("caseBrief").textContent=exhibits[q.exhibit][1]}
  $("flag").textContent=a.flag?"Flagged for review":"Flag for review";$("flag").setAttribute("aria-pressed",String(a.flag));
@@ -288,7 +304,8 @@ function renderQuestion(){const i=session.index,q=bank[i],a=session.items[i],loc
  if(locked){const st=status(i);$("verdict").textContent=st==="correct"?"Correct":st==="missed"?`Not quite / You chose ${[...a.pick].join(" + ")}`:st==="skipped"?"Skipped or incomplete / No credit":"Revealed / not scored";
  $("verdict").className="tag "+(st==="missed"?"wrong":"right");$("answerTitle").textContent=`Correct ${multi?"answers":"answer"}: ${[...q.key].join(" + ")}`;$("takeaway").textContent=q.tip;$("rationales").replaceChildren();
  q.options.forEach(([text,why],n)=>{const l=letters[n],right=q.key.includes(l),row=document.createElement("li");row.append(element("strong",`${l} / ${right?"Correct choice":"Alternative"}${a.pick.includes(l)?" / Your choice":""}`,right?"right":"meta"),element("p",text),element("p",why,"quiet"));$("rationales").append(row)});
- $("sources").replaceChildren(element("span","Microsoft Learn: ","quiet"));q.refs.forEach((path,j)=>{if(j)$("sources").append(" · ");const link=element("a",q.refs.length===1?"Read the reference":`Reference ${j+1}`);link.href=learnUrl(path);link.target="_blank";link.rel="noopener noreferrer";$("sources").append(link)})}
+ $("sources").replaceChildren(element("span","Microsoft Learn: ","quiet"));q.refs.forEach((path,j)=>{if(j)$("sources").append(" · ");const link=element("a",q.refs.length===1?"Read the reference":`Reference ${j+1}`);link.href=learnUrl(path);link.target="_blank";link.rel="noopener noreferrer";$("sources").append(link)});
+ renderConceptLink(i,st)}
  $("prev").disabled=n===0;$("next").textContent=n===ids.length-1?(pending()?"Review before submit":"View results"):"Next question →"}
 function group(title,ids,empty){const order=sequence(),wrap=document.createElement("div");wrap.append(element("h3",`${title} (${ids.length})`));const pills=element("div","","pills");if(ids.length)ids.forEach(i=>{const b=element("button",`Q${order.indexOf(i)+1}`);b.onclick=()=>go(i);pills.append(b)});else pills.append(element("span",empty,"quiet"));wrap.append(pills);$("reviewLists").append(wrap)}
 function renderResults(){const count=st=>indexes(i=>status(i)===st).length,good=count("correct"),miss=count("missed"),attempts=good+miss;
@@ -300,7 +317,9 @@ function renderResults(){const count=st=>indexes(i=>status(i)===st).length,good=
  $("submitExam").hidden=!pending();$("reset").hidden=pending();$("reset").textContent=exam()?"New mock exam":"Reset study bank";
  $("breakdown").replaceChildren();domains.forEach((d,k)=>{const ids=indexes(i=>bank[i].domain===k);if(!ids.length)return;const n=st=>ids.filter(i=>status(i)===st).length;const row=element("div","","stat");row.append(element("strong",d),element("p",pending()?`${n("answered")} of ${ids.length} complete`:exam()?`${n("correct")} of ${ids.length} correct · ${n("missed")} missed · ${n("skipped")} skipped`:`${n("correct")} correct · ${n("missed")} missed · ${n("revealed")} revealed · ${n("open")} not checked`,"quiet"));$("breakdown").append(row)});
  $("reviewLists").replaceChildren();if(!pending())group("Missed",indexes(i=>status(i)==="missed"),"No missed questions.");if(exam())group(pending()?"Incomplete":"Skipped",indexes(i=>status(i)===(pending()?"open":"skipped")),"None.");else group("Revealed without scoring",indexes(i=>status(i)==="revealed"),"No unscored reveals.");group("Flagged",indexes(i=>session.items[i].flag),"No questions flagged.");$("resetConfirm").hidden=true}
-function render(){clearTutor();renderMap();$("studyMode").setAttribute("aria-pressed",String(!exam()));$("examMode").setAttribute("aria-pressed",String(exam()));$("filters").hidden=exam();$("modeHint").textContent=exam()?"40-question mock · 11 foundations, 11 apps, 18 logic and automation. Answers stay hidden until submission. Your study record stays separate.":"90 original questions · 30 per exam domain. Choose a domain or objective, then check your answer or reveal the reasoning.";
+function render(){clearTutor();const daily=reviewState.active;$("dailyMode").setAttribute("aria-pressed",String(daily));$("studyMode").setAttribute("aria-pressed",String(!daily&&!exam()));$("examMode").setAttribute("aria-pressed",String(!daily&&exam()));$("filters").hidden=daily||exam();$("dailyView").hidden=$("dailySide").hidden=!daily;$("switchView").hidden=$("questionSide").hidden=daily;
+ if(daily){$("questionView").hidden=$("resultsView").hidden=true;$("modeHint").textContent="Up to five concepts per local day. Due misses and guesses come first. Predict now; try a different scenario on a later day.";renderDaily();return}
+ renderMap();$("modeHint").textContent=exam()?"40-question mock · 11 foundations, 11 apps, 18 logic and automation. Answers stay hidden until submission. Your study record stays separate.":"90 original questions · 30 per exam domain. Choose a domain or objective, then check your answer or reveal the reasoning.";
  $("questionView").hidden=results;$("resultsView").hidden=!results;$("switchView").textContent=results?"Back to questions":pending()?"Review exam":"Results";if(results)renderResults();else renderQuestion()}
 function focusTop(id){$(id).focus({preventScroll:true});window.scrollTo(0,0)}
 function go(i){session.index=i;results=false;save();render();focusTop("ask")}
@@ -318,11 +337,10 @@ function refreshFilters(){const s=db.study;$("area").value=s.area;$("topic").rep
 $("area").add(new Option("All three domains","all"));domains.forEach((d,i)=>$("area").add(new Option(`${d} (30)`,String(i))));
 $("area").onchange=()=>{session.area=$("area").value;session.topic="all";refreshFilters();go(sequence()[0])};
 $("topic").onchange=()=>{session.topic=$("topic").value;go(sequence()[0])};
-function mode(m){if(m==="exam"&&!db.exam)db.exam=newExam();db.mode=m;session=db[m];results=exam()&&session.submitted;save();refreshFilters();render();focusTop(results?"resultsTitle":"ask")}
+function mode(m){if(reviewState.active){reviewState.active=false;saveReview()}if(m==="exam"&&!db.exam)db.exam=newExam();db.mode=m;session=db[m];results=exam()&&session.submitted;save();refreshFilters();render();focusTop(results?"resultsTitle":"ask")}
 $("studyMode").onclick=()=>mode("study");$("examMode").onclick=()=>mode("exam");
 $("submitExam").onclick=()=>{if(!pending())return;session.ids.forEach(i=>{const a=session.items[i];a.state=a.pick.length===bank[i].key.length?"graded":"skipped"});session.submitted=true;save();showResults()};
-refreshFilters();
-render();
 </script>
+<script src="review-ui.js"></script>
 </body>
 </html>
