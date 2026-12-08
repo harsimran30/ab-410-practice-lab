@@ -28,6 +28,7 @@ progress{display:block;width:100%;height:8px;margin:10px 0;accent-color:var(--te
 @media(max-width:480px){main{padding:10px;gap:10px}article{padding:16px}.option{padding:10px;gap:6px}aside .map{grid-template-columns:repeat(6,1fr)}}
 .toolbox{max-width:1120px;margin:auto;padding:16px clamp(14px,3vw,34px) 0}
 .toolbox .actions{margin:0}.toolbox button[aria-pressed=true]{background:var(--ink);color:white}
+.modeLink{background:white;border:1px solid #aebfba;border-radius:8px;padding:8px 14px;font-weight:650}.modeLink:hover{background:#edf5f1;border-color:var(--teal)}
 .filters{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}.filters label{font-size:13px;font-weight:650;flex:1;min-width:min(100%,230px)}
 select{display:block;width:100%;margin-top:3px;padding:8px;background:white;border:1px solid var(--line);border-radius:8px}
 .case{margin-top:12px;padding:10px 14px;border-left:3px solid #79988a;background:#f0f5f0}.case summary{cursor:pointer;font-weight:650}
@@ -39,7 +40,7 @@ select{display:block;width:100%;margin-top:3px;padding:8px;background:white;bord
 <header><div><div><div class="eyebrow">AB-410 / Practice lab</div><h1>Building Intelligent Applications</h1></div><button id="switchView" class="headerBtn">Results</button></div></header>
 <noscript>This practice app needs JavaScript. Enable JavaScript to answer questions and review explanations.</noscript>
 <p id="storageNotice" class="warning" role="status" hidden></p>
-<div class="toolbox"><nav class="actions" aria-label="Practice mode"><button id="studyMode">Study by category</button><button id="examMode">Mixed mock exam</button><button id="dailyMode">Review today</button></nav>
+<div class="toolbox"><nav class="actions" aria-label="Practice mode"><button id="studyMode">Study by category</button><button id="examMode">Mixed mock exam</button><button id="dailyMode">Review today</button><a id="flashcardsLink" class="modeLink" href="flashcards/">Flashcards</a></nav>
 <p id="modeHint" class="quiet" style="margin-top:8px"></p>
 <div id="filters" class="filters"><label>Exam domain<select id="area"></select></label><label>Course objective<select id="topic"></select></label></div></div>
 <main>
@@ -236,6 +237,7 @@ Blueprint: <a href="https://learn.microsoft.com/en-us/credentials/certifications
 ["An HTTP action template with example requests for makers to copy.","Use an HTTP action for a one-off integration or prototype. A copied template leaves payload and authentication maintenance at each call site."]],"refs":["connectors/custom-connectors/"]}
 ]
 </script>
+<script src="objectives.js"></script>
 <script src="casebook.js"></script>
 <script src="review-cards.js"></script>
 <script src="review-schedule.js"></script>
@@ -243,10 +245,10 @@ Blueprint: <a href="https://learn.microsoft.com/en-us/credentials/certifications
 "use strict";
 const originalSkills="data data data data plan plan data plan data model canvas canvas canvas canvas canvas model canvas flow flow flow flow flow ai ai ai ai logic logic logic flow".split(" ");
 const bank=JSON.parse(document.getElementById("bank").textContent).map((q,i)=>({...q,skill:originalSkills[i]})).concat(caseBank);
-const domains=["Create a foundation for intelligent applications","Create intelligent applications","Build business application logic and automation"];
 const letters="ABCD", storageKey="ab410-practice-lab.v2", quotas=[11,11,18];
 const all=bank.map((_,i)=>i);
 const $=id=>document.getElementById(id);
+if (location.protocol === "file:") $("flashcardsLink").href = "flashcards/index.html";
 function element(tag,text,cls){const node=document.createElement(tag);node.textContent=text;if(cls)node.className=cls;return node}
 function fresh(){return {index:0,area:"all",topic:"all",items:bank.map(()=>({pick:"",state:"open",flag:false}))}}
 function shuffle(ids){const a=ids.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}

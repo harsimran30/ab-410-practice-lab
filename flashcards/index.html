@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Browse AB-410 concepts by exam objective, with plain-language explanations, worked examples and Microsoft Learn references.">
+<title>Concept flashcards | AB-410 Practice Lab</title>
+<link rel="stylesheet" href="library.css">
+<script defer src="../objectives.js"></script>
+<script defer src="cards.js"></script>
+<script defer src="library.js"></script>
+</head>
+<body>
+<header>
+  <div class="wrap masthead">
+    <div><p class="eyebrow">AB-410 / Practice lab</p><h1>Concept flashcards</h1></div>
+    <a id="back" href="../">&larr; Back to practice lab</a>
+  </div>
+</header>
+<main class="wrap">
+  <p class="intro">Find a concept, see it at work, then read the Microsoft Learn guidance. Browse as many cards as you like without changing your scores or daily review queue.</p>
+  <noscript>Enable JavaScript to load and filter the flashcards.</noscript>
+  <div class="filters" role="search" aria-label="Find flashcards" hidden>
+    <label>Category<select id="category"></select></label>
+    <label>Search concepts or examples<input type="search" id="search" placeholder="e.g. invoice, delegation, rollup"></label>
+    <button id="clear" type="button">Clear filters</button>
+  </div>
+  <p id="count" role="status" aria-atomic="true"></p>
+  <div id="library"></div>
+  <p id="empty" hidden>No matching concepts. Try a broader search or clear the filters.</p>
+</main>
+<footer class="wrap">Independent study aid &middot; <a href="https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/ab-410">Official AB-410 exam outline</a></footer>
+</body>
+</html>

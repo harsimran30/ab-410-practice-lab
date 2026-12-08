@@ -4,7 +4,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
 const read = name => fs.readFileSync(path.join(__dirname,"..",name),"utf8");
-const api = vm.runInNewContext(["casebook.js","review-cards.js","review-schedule.js"].map(read).join("\n") +
+const api = vm.runInNewContext(["objectives.js","casebook.js","review-cards.js","review-schedule.js"].map(read).join("\n") +
   "\n;({skills,caseBank,reviewCards,reviewLinks,cardById,emptyReview,addReview,nextReview,exposeReview,rateReview,reviewPhase,validReview,daysAfter,dayKey})");
 const today = "2026-12-31", tomorrow = "2027-01-01";
 const next = (s,d=today,misses=[]) => api.nextReview(s,d,new Set(misses));

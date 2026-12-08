@@ -1,10 +1,4 @@
 "use strict";
-const skills = {
-  plan: [0, "Design solutions with AI-enabled tools"], data: [0, "Build data models"],
-  model: [1, "Create model-driven apps"], canvas: [1, "Create canvas apps"],
-  flow: [2, "Create cloud flows"], ai: [2, "Create prompts and models in AI Hub"],
-  logic: [2, "Implement business and process logic"]
-};
 const exhibits = {
   port: ["Port Meridian Logistics", "Dispatchers use a model-driven app. Inspectors use a canvas app. Dataverse holds operational records; the carrier's system remains authoritative for freight movements."],
   grant: ["Westbridge Grants", "Regional officers assess applications; a central board authorizes awards. Dataverse records and decisions must remain auditable. Makers develop in a separate environment from production."],
