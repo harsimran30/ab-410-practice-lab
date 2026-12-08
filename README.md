@@ -12,6 +12,8 @@ An independent study app for **AB-410: Building Intelligent Applications**. Its 
 
 **Study by category:** Choose a domain or one of seven course objectives. Check a choice for credit or reveal without scoring. The review identifies the deciding constraint, explains every option and when it would apply, and links to Microsoft Learn.
 
+**Discuss a question:** Use **Copy tutor prompt**, then paste it into ChatGPT or Claude yourself. The prompt includes the objective, any case exhibit, the full question and options, and Microsoft Learn references. It asks for an independent answer and examples of when the alternatives would fit. Only a reviewed question includes your choice and the app's non-authoritative key; an active mock never includes either. Nothing is sent automatically. If copying is unavailable or you're offline, the app selects the prompt for manual copying.
+
 **Mixed mock exam:** Practice with 40 questions drawn without replacement from the bank. You can revise answers, flag items, switch away, and resume before submitting. Submission locks the attempt, scores against all 40 questions, and unlocks explanations. Questions skipped or partially answered receive no credit. A new mock replaces the prior mock but does not clear study progress.
 
 **Run locally:** Download `index.html` and `casebook.js` into the same folder and open `index.html` in a modern browser. No installation or server is required. Progress stays in browser local storage when available; it does not sync across devices, origins, or browser profiles. Microsoft Learn links require internet access.
