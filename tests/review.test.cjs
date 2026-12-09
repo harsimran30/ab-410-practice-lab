@@ -26,7 +26,7 @@ test("three original pairs per objective and an explicit bridge for every bank p
     assert.notEqual(c.prediction,c.transfer);
   }
   const q8 = bank.map((q,i)=>({q,i})).filter(({q})=>q.skill==="data")[7];
-  assert.match(q8.q.tip,/Format determines/);
+  assert.ok(q8.q.refs.some(ref => ref.includes("date-time")), "The date-behavior question still links to the dates review card");
   assert.equal(api.reviewLinks[q8.i][0],"dates");
 });
 
