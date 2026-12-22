@@ -132,5 +132,10 @@ window.addEventListener("storage", event => {
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden && reviewState.active && displayedDay !== dayKey()) renderDaily();
 });
-refreshFilters();
-render();
+if (location.hash === "#study") {
+  history.replaceState(history.state, "", location.href.split("#")[0]);
+  mode("study");
+} else {
+  refreshFilters();
+  render();
+}

@@ -12,6 +12,8 @@ An independent study app for **AB-410: Building Intelligent Applications**. Its 
 
 **Study by category:** Choose a domain or one of seven course objectives. Check a choice for credit or reveal without scoring. The review identifies the deciding constraint, explains every option and when it would apply, and links to Microsoft Learn.
 
+**[Official Microsoft practice](https://harsimran30.github.io/ab-410-practice-lab/official-practice.html):** Open Microsoft's AB-410 Practice Assessment in AI Skills Navigator. Its results are separate from lab scores. Return to the lab's original study questions, explanations, or flashcards to review a missed concept.
+
 **[Flashcards](https://harsimran30.github.io/ab-410-practice-lab/flashcards/):** Browse 72 concepts across all seven objectives. Start with a question you missed: name the clue, look up the concept, then explain what would change your choice in the worked example. Each card links to its Microsoft Learn article. The library has no daily limit and never reads or changes practice progress.
 
 **Review today:** Predict a decision before revealing its rationale, a requirement that would change the decision, and its Microsoft Learn source. There are 21 original concept cards, three per course objective. Use **Add concept to review** beside a study or submitted-mock explanation; for a correct answer, distinguish **I guessed** from **I knew why**. Unseen concepts from study misses or submitted-mock misses are also prioritized. The five-card daily limit follows your browser's local calendar, and unfinished work stays eligible on later days.
